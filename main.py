@@ -52,6 +52,9 @@ def run_scanner():
 def run_password_checker():
     from tools.password_checker import check_password
     check_password()
+def run_file_monitor():
+    from tools.file_monitor import run_file_monitor as start_monitor
+    start_monitor()
 
 
 def main():
@@ -60,7 +63,7 @@ def main():
 
         print("1. Port Scanner")
         print("2. Password Strength Checker")
-        print("3. File Integrity Monitor (coming soon)")
+        print("3. File Integrity Monitor")
         print("4. Log Analyzer (coming soon)")
         print("5. Exit")
 
@@ -73,7 +76,7 @@ def main():
             run_password_checker()
 
         elif choice == "3":
-            print("File Integrity Monitor is coming soon.")
+            run_file_monitor()
 
         elif choice == "4":
             print("Log Analyzer is coming soon.")
