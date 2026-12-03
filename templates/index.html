@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThugSec Security Center</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #0b1120;
+            color: #e2e8f0;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            background: #172033;
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 4px solid #22c55e;
+        }
+
+        h1 {
+            color: #22c55e;
+            margin: 0 0 8px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+        }
+
+        h2 {
+            margin-top: 30px;
+            color: #22c55e;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .card {
+            background: #172033;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #263449;
+        }
+
+        .card h3 {
+            margin-top: 0;
+        }
+
+        .status {
+            color: #22c55e;
+            font-weight: bold;
+        }
+
+        .missing {
+            color: #ef4444;
+            font-weight: bold;
+        }
+
+        .value {
+            font-size: 22px;
+            color: #38bdf8;
+            font-weight: bold;
+        }
+
+        footer {
+            margin-top: 35px;
+            color: #64748b;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>THUGSEC</h1>
+    <div class="subtitle">
+        PERSONAL CYBERSECURITY TOOLKIT
+    </div>
+    <p>Security Center | Dashboard v2.0</p>
+</header>
+
+<h2>Security Tools</h2>
+
+<div class="grid">
+    {% for tool in tools %}
+    <div class="card">
+        <h3>{{ tool.name }}</h3>
+
+        {% if tool.status == "READY" %}
+            <p class="status">● {{ tool.status }}</p>
+        {% else %}
+            <p class="missing">● {{ tool.status }}</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+<h2>System Information</h2>
+
+<div class="grid">
+
+    <div class="card">
+        <h3>Operating System</h3>
+        <p class="value">{{ system.operating_system }}</p>
+        <p>{{ system.os_version }}</p>
+    </div>
+
+    <div class="card">
+        <h3>Python Version</h3>
+        <p class="value">{{ system.python_version }}</p>
+    </div>
+
+    <div class="card">
+        <h3>Hostname</h3>
+        <p class="value">{{ system.hostname }}</p>
+    </div>
+
+    <div class="card">
+        <h3>RAM Usage</h3>
+        <p class="value">{{ system.ram_usage }}%</p>
+    </div>
+
+    <div class="card">
+        <h3>Disk Usage</h3>
+        <p class="value">{{ system.disk_usage }}%</p>
+    </div>
+
+</div>
+
+<footer>
+    THUGSEC SECURITY CENTER
+    <br>
+    Built with Python and Flask
+</footer>
+
+</body>
+</html>
+

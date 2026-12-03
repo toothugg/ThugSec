@@ -2,3 +2,9 @@ __pycache__/
 *.pyc
 .env
 *.csv
+# Local backups
+*.backup
+*.bak
+
+# Generated reports
+reports/*.txt
