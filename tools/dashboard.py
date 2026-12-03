@@ -110,6 +110,7 @@ def show_dashboard():
     "Log Analyzer": "log_analyzer.py",
     "System Information": "system_info.py",
     "Network Diagnostics": "network_info.py",
+    "Security Monitor": "security_monitor.py",
 }
     print("\n--- TOOL STATUS ---")
 

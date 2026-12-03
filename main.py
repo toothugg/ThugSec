@@ -1,4 +1,4 @@
-
+from tools.security_monitor import show_security_monitor
 import subprocess
 import sys
 from pathlib import Path
@@ -74,8 +74,8 @@ def main():
         print("5. Security Dashboard")
         print("6. System Information")
         print("7. Network Diagnostics")
-        print("8. Exit")
-
+        print("8. Security Monitor")
+        print("9. Exit")
 
         choice = input("\nSelect a tool: ").strip()
 
@@ -102,16 +102,18 @@ def main():
             show_network_info()
 
         elif choice == "8":
+            show_security_monitor()
+
+        elif choice == "9":
             print("Thank you for using ThugSec Security Center.")
             break
 
         else:
             print("Invalid selection.")
 
-        if choice != "8":
+        if choice != "9":
             input("\nPress ENTER to return to the menu.")
 
 
 if __name__ == "__main__":
     main()
-
