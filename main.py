@@ -2,7 +2,7 @@
 import subprocess
 import sys
 from pathlib import Path
-
+from tools.log_analyzer import run_log_analyzer
 BASE_DIR = Path(__file__).resolve().parent
 
 
@@ -64,7 +64,7 @@ def main():
         print("1. Port Scanner")
         print("2. Password Strength Checker")
         print("3. File Integrity Monitor")
-        print("4. Log Analyzer (coming soon)")
+        print("4. Log Analyzer")
         print("5. Exit")
 
         choice = input("\nSelect a tool: ").strip()
@@ -79,7 +79,7 @@ def main():
             run_file_monitor()
 
         elif choice == "4":
-            print("Log Analyzer is coming soon.")
+            run_log_analyzer()
 
         elif choice == "5":
             print("Thank you for using ThugSec Toolkit.")
