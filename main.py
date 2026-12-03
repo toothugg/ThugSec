@@ -73,7 +73,9 @@ def main():
         print("4. Log Analyzer")
         print("5. Security Dashboard")
         print("6. System Information")
-        print("7. Exit")
+        print("7. Network Diagnostics")
+        print("8. Exit")
+
 
         choice = input("\nSelect a tool: ").strip()
 
@@ -96,13 +98,18 @@ def main():
             show_system_info()
 
         elif choice == "7":
+            from tools.network_info import show_network_info
+            show_network_info()
+
+        elif choice == "8":
             print("Thank you for using ThugSec Security Center.")
             break
 
         else:
             print("Invalid selection.")
 
-        input("\nPress ENTER to return to the menu.")
+        if choice != "8":
+            input("\nPress ENTER to return to the menu.")
 
 
 if __name__ == "__main__":

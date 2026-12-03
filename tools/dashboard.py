@@ -109,8 +109,8 @@ def show_dashboard():
     "File Integrity Monitor": "file_monitor.py",
     "Log Analyzer": "log_analyzer.py",
     "System Information": "system_info.py",
+    "Network Diagnostics": "network_info.py",
 }
-
     print("\n--- TOOL STATUS ---")
 
     ready = 0
