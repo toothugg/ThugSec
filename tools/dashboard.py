@@ -73,11 +73,12 @@ def show_dashboard():
     print(f"Date: {datetime.now():%Y-%m-%d %H:%M:%S}")
 
     tools = {
-        "Port Scanner": "scanner.py",
-        "Password Checker": "password_checker.py",
-        "File Integrity Monitor": "file_monitor.py",
-        "Log Analyzer": "log_analyzer.py",
-    }
+    "Port Scanner": "scanner.py",
+    "Password Checker": "password_checker.py",
+    "File Integrity Monitor": "file_monitor.py",
+    "Log Analyzer": "log_analyzer.py",
+    "System Information": "system_info.py",
+}
 
     print("\n--- TOOL STATUS ---")
 
@@ -101,6 +102,31 @@ def show_dashboard():
     print("=" * 48)
 
 
+def show_dashboard():
+    tools = {
+    "Port Scanner": "scanner.py",
+    "Password Checker": "password_checker.py",
+    "File Integrity Monitor": "file_monitor.py",
+    "Log Analyzer": "log_analyzer.py",
+    "System Information": "system_info.py",
+}
+
+    print("\n--- TOOL STATUS ---")
+
+    ready = 0
+
+    for name, filename in tools.items():
+        status = check_status(filename)
+
+        if status == "READY":
+            ready += 1
+
+        print(f"{name}: {status}")
+
+    print("\n--------------------------")
+    print(f"Tools ready: {ready}/{len(tools)}")
+    print("--------------------------")
+
+
 if __name__ == "__main__":
     show_dashboard()
-

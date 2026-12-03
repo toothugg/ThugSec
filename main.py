@@ -1,106 +1,110 @@
 
+import subprocess
+import sys
 from pathlib import Path
-from datetime import datetime
+
+from tools.log_analyzer import run_log_analyzer
 from tools.dashboard import show_dashboard
-# ThugSec project directory
+from tools.system_info import show_system_info
+
 BASE_DIR = Path(__file__).resolve().parent
-TOOLS_DIR = BASE_DIR / "tools"
-REPORT_DIR = BASE_DIR / "reports"
 
 
-def check_status(filename):
-    path = TOOLS_DIR / filename
-
-    if path.is_file():
-        return "READY"
-    return "MISSING"
-
-
-def show_reports():
-    print("\n--- SECURITY REPORTS ---")
-
-    if not REPORT_DIR.exists():
-        print("Reports directory not found.")
-        return
-
-    reports = sorted(
-        REPORT_DIR.glob("*"),
-        key=lambda item: item.stat().st_mtime,
-        reverse=True
-    )
-
-    if not reports:
-        print("No reports generated yet.")
-        return
-
-    for report in reports[:5]:
-        if report.is_file():
-            modified = datetime.fromtimestamp(
-                report.stat().st_mtime
-            )
-            print(f"{report.name} | {modified:%Y-%m-%d %H:%M}")
+def banner():
+    print("\n" + "=" * 45)
+    print("          THUGSEC SECURITY CENTER")
+    print("       PERSONAL CYBERSECURITY TOOLKIT")
+    print("=" * 45)
 
 
-def show_log_summary():
-    print("\n--- LATEST LOG ANALYSIS ---")
+def run_scanner():
+    print("\n--- THUGSCANNER ---")
 
-    log_report = REPORT_DIR / "log_analysis.txt"
+    target = input("Enter authorized target: ").strip()
 
-    if not log_report.is_file():
-        print("No log analysis report available.")
+    if not target:
+        print("Target cannot be empty.")
         return
 
     try:
-        content = log_report.read_text(
-            encoding="utf-8",
-            errors="replace"
-        )
+        start = int(input("Starting port: "))
+        end = int(input("Ending port: "))
 
-        for line in content.splitlines()[:10]:
-            print(line)
+        if not 1 <= start <= end <= 65535:
+            print("Invalid port range.")
+            return
 
-    except OSError as error:
-        print(f"Could not read report: {error}")
+    except ValueError:
+        print("Enter valid port numbers.")
+        return
+
+    scanner = BASE_DIR / "tools" / "scanner.py"
+
+    if not scanner.exists():
+        print("Scanner file not found.")
+        return
+
+    subprocess.run([
+        sys.executable,
+        str(scanner),
+        target,
+        "--start", str(start),
+        "--end", str(end)
+    ])
 
 
-def show_dashboard():
-    print("\n" + "=" * 48)
-    print("          THUGSEC SECURITY CENTER")
-    print("       PERSONAL CYBERSECURITY TOOLKIT")
-    print("=" * 48)
+def run_password_checker():
+    from tools.password_checker import check_password
+    check_password()
 
-    print(f"\nProject: {BASE_DIR.name}")
-    print(f"Date: {datetime.now():%Y-%m-%d %H:%M:%S}")
 
-    tools = {
-        "Port Scanner": "scanner.py",
-        "Password Checker": "password_checker.py",
-        "File Integrity Monitor": "file_monitor.py",
-        "Log Analyzer": "log_analyzer.py",
-    }
+def run_file_monitor():
+    from tools.file_monitor import run_file_monitor as start_monitor
+    start_monitor()
 
-    print("\n--- TOOL STATUS ---")
 
-    ready = 0
+def main():
+    while True:
+        banner()
 
-    for name, filename in tools.items():
-        status = check_status(filename)
+        print("1. Port Scanner")
+        print("2. Password Strength Checker")
+        print("3. File Integrity Monitor")
+        print("4. Log Analyzer")
+        print("5. Security Dashboard")
+        print("6. System Information")
+        print("7. Exit")
 
-        if status == "READY":
-            ready += 1
+        choice = input("\nSelect a tool: ").strip()
 
-        print(f"{name}: {status}")
+        if choice == "1":
+            run_scanner()
 
-    print(f"\nInstalled tools: {ready}/{len(tools)}")
+        elif choice == "2":
+            run_password_checker()
 
-    show_reports()
-    show_log_summary()
+        elif choice == "3":
+            run_file_monitor()
 
-    print("\n" + "=" * 48)
-    print("         THUGSEC DASHBOARD COMPLETE")
-    print("=" * 48)
+        elif choice == "4":
+            run_log_analyzer()
+
+        elif choice == "5":
+            show_dashboard()
+
+        elif choice == "6":
+            show_system_info()
+
+        elif choice == "7":
+            print("Thank you for using ThugSec Security Center.")
+            break
+
+        else:
+            print("Invalid selection.")
+
+        input("\nPress ENTER to return to the menu.")
 
 
 if __name__ == "__main__":
-    show_dashboard()
+    main()
 
