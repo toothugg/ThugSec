@@ -1,22 +1,30 @@
 
-from flask import Flask, render_template
+from flask import Flask, render_template, jsonify, request
 from pathlib import Path
+from datetime import datetime
 import platform
 import socket
 import psutil
 import sys
-
+import ipaddress
+import subprocess
+import csv
+from tools.password_checker import evaluate_password
 app = Flask(__name__)
 
 BASE_DIR = Path(__file__).resolve().parent
 TOOLS_DIR = BASE_DIR / "tools"
+REPORTS_DIR = BASE_DIR / "reports"
 
 TOOLS = {
     "Port Scanner": "scanner.py",
     "Password Checker": "password_checker.py",
     "File Integrity Monitor": "file_monitor.py",
     "Log Analyzer": "log_analyzer.py",
+    "Security Dashboard": "dashboard.py",
     "System Information": "system_info.py",
+    "Network Diagnostics": "network_info.py",
+    "Security Monitor": "security_monitor.py",
 }
 
 
@@ -29,17 +37,24 @@ def dashboard():
 
         tool_status.append({
             "name": name,
-            "status": "READY" if path.is_file() else "MISSING"
+            "status": "READY" if path.is_file() else "MISSING",
+            "command": f"python tools/{filename}"
         })
 
     memory = psutil.virtual_memory()
     disk = psutil.disk_usage(str(BASE_DIR))
+
+    try:
+        cpu = psutil.cpu_percent(interval=None)
+    except (PermissionError, OSError):
+        cpu = None
 
     system_info = {
         "operating_system": platform.system(),
         "os_version": platform.release(),
         "python_version": sys.version.split()[0],
         "hostname": socket.gethostname(),
+        "cpu_usage": cpu,
         "ram_usage": memory.percent,
         "disk_usage": disk.percent,
     }
@@ -50,6 +65,245 @@ def dashboard():
         system=system_info
     )
 
+
+@app.route("/api/metrics")
+def live_metrics():
+    memory = psutil.virtual_memory()
+    disk = psutil.disk_usage(str(BASE_DIR))
+
+    try:
+        network = psutil.net_io_counters()
+        sent = round(network.bytes_sent / (1024 ** 2), 2)
+        received = round(network.bytes_recv / (1024 ** 2), 2)
+        network_status = "Available"
+    except (PermissionError, OSError):
+        sent = None
+        received = None
+        network_status = "Restricted by Android"
+
+    try:
+        cpu = psutil.cpu_percent(interval=None)
+    except (PermissionError, OSError):
+        cpu = None
+
+    return jsonify({
+        "cpu_usage": cpu,
+        "ram_usage": memory.percent,
+        "disk_usage": disk.percent,
+        "network_sent_mb": sent,
+        "network_received_mb": received,
+        "network_status": network_status,
+        "timestamp": datetime.now().strftime("%H:%M:%S")
+    })
+
+
+@app.route("/api/scan", methods=["POST"])
+def run_port_scan():
+
+    origin = request.headers.get("Origin")
+    if origin and origin != "http://127.0.0.1:5000":
+        return jsonify({"error": "Request origin not allowed"}), 403
+
+    data = request.get_json(silent=True) or {}
+
+    target = str(data.get("target", "")).strip()
+
+    try:
+        target_ip = ipaddress.IPv4Address(target)
+    except ValueError:
+        return jsonify({
+            "error": "Enter a valid IPv4 address."
+        }), 400
+
+    if not (
+        target_ip.is_private
+        or target_ip.is_loopback
+        or target_ip.is_link_local
+    ):
+        return jsonify({
+            "error": "Only local or private IPv4 addresses are allowed."
+        }), 400
+
+    try:
+        start = int(data.get("start", 1))
+        end = int(data.get("end", 100))
+    except (TypeError, ValueError):
+        return jsonify({"error": "Ports must be numbers."}), 400
+
+    if not 1 <= start <= end <= 65535:
+        return jsonify({"error": "Invalid port range."}), 400
+
+    if end - start + 1 > 100:
+        return jsonify({
+            "error": "Maximum 100 ports per scan."
+        }), 400
+
+    scanner = TOOLS_DIR / "scanner.py"
+
+    if not scanner.is_file():
+        return jsonify({"error": "Scanner file not found."}), 404
+
+    REPORTS_DIR.mkdir(exist_ok=True)
+
+    command = [
+        sys.executable,
+        str(scanner),
+        str(target_ip),
+        "--start", str(start),
+        "--end", str(end),
+        "--workers", "10"
+    ]
+
+    try:
+        result = subprocess.run(
+            command,
+            cwd=str(REPORTS_DIR),
+            capture_output=True,
+            text=True,
+            timeout=30
+        )
+
+    except subprocess.TimeoutExpired:
+        return jsonify({"error": "Scan timed out."}), 504
+
+    except OSError as error:
+        return jsonify({"error": str(error)}), 500
+
+    report = None
+
+    for line in result.stdout.splitlines():
+        if line.startswith("Report saved:"):
+            report = line.split(":", 1)[1].strip()
+
+    return jsonify({
+        "success": result.returncode == 0,
+        "output": result.stdout,
+        "error": result.stderr,
+        "report": report
+    }), 200 if result.returncode == 0 else 500
+
+@app.route("/api/scan-history")
+def scan_history():
+
+    REPORTS_DIR.mkdir(exist_ok=True)
+
+    history = []
+
+    files = sorted(
+        REPORTS_DIR.glob("scan_report_*.csv"),
+        key=lambda file: file.stat().st_mtime,
+        reverse=True
+    )
+
+    for file in files[:20]:
+
+        try:
+            with file.open(
+                "r",
+                newline="",
+                encoding="utf-8"
+            ) as csvfile:
+
+                reader = csv.DictReader(csvfile)
+                rows = list(reader)
+
+            opened = sum(
+                1 for row in rows
+                if row.get("Status") == "OPEN"
+            )
+
+            closed = sum(
+                1 for row in rows
+                if row.get("Status") == "CLOSED"
+            )
+
+            unknown = sum(
+                1 for row in rows
+                if row.get("Status") == "UNKNOWN"
+            )
+
+            history.append({
+                "filename": file.name,
+                "date": datetime.fromtimestamp(
+                    file.stat().st_mtime
+                ).strftime("%Y-%m-%d %H:%M:%S"),
+                "total": len(rows),
+                "open": opened,
+                "closed": closed,
+                "unknown": unknown,
+                "ports": rows
+            })
+
+        except (OSError, csv.Error):
+            continue
+
+    return jsonify(history)
+
+@app.route("/api/run-tool", methods=["POST"])
+def run_tool():
+
+    data = request.get_json(silent=True) or {}
+    tool_name = data.get("tool")
+
+    allowed_tools = {
+        "System Information": "system_info.py",
+        "Network Diagnostics": "network_info.py",
+        "Security Monitor": "security_monitor.py",
+        "Security Dashboard": "dashboard.py"
+    }
+
+    if tool_name not in allowed_tools:
+        return jsonify({
+            "error": "Tool not allowed or requires interactive input."
+        }), 400
+
+    script = TOOLS_DIR / allowed_tools[tool_name]
+
+    if not script.is_file():
+        return jsonify({"error": "Tool file not found."}), 404
+
+    try:
+        result = subprocess.run(
+            [sys.executable, str(script)],
+            cwd=str(BASE_DIR),
+            capture_output=True,
+            text=True,
+            timeout=20
+        )
+
+        return jsonify({
+            "success": result.returncode == 0,
+            "output": result.stdout,
+            "error": result.stderr
+        }), 200 if result.returncode == 0 else 500
+
+    except subprocess.TimeoutExpired:
+        return jsonify({"error": "Tool execution timed out."}), 504
+
+    except OSError as error:
+        return jsonify({"error": str(error)}), 500
+
+@app.route("/api/check-password", methods=["POST"])
+def check_password_api():
+
+    data = request.get_json(silent=True) or {}
+    password = data.get("password")
+
+    if not isinstance(password, str) or not password:
+        return jsonify({
+            "success": False,
+            "error": "Please enter a password."
+        }), 400
+
+    if len(password) > 1024:
+        return jsonify({
+            "success": False,
+            "error": "Password is too long."
+        }), 400
+
+    result = evaluate_password(password)
+
+    return jsonify(result)
 
 if __name__ == "__main__":
     app.run(

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,49 +12,91 @@
 
         body {
             margin: 0;
-            padding: 20px;
             background: #0b1120;
             color: #e2e8f0;
             font-family: Arial, sans-serif;
         }
 
-        header {
-            background: #172033;
-            padding: 25px;
-            border-radius: 12px;
-            border-left: 4px solid #22c55e;
+        .layout {
+            display: flex;
+            min-height: 100vh;
         }
 
-        h1 {
+        aside {
+            width: 220px;
+            padding: 25px 18px;
+            background: #111c30;
+            border-right: 1px solid #263449;
+        }
+
+        aside h2 {
             color: #22c55e;
-            margin: 0 0 8px;
+            margin-bottom: 35px;
         }
 
-        .subtitle {
+        aside p {
             color: #94a3b8;
+            padding: 12px;
+            border-radius: 7px;
+        }
+
+        aside .active {
+            background: #1e293b;
+            color: #22c55e;
+        }
+
+        main {
+            flex: 1;
+            padding: 25px;
+            min-width: 0;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: #22c55e;
+            margin: 0;
+        }
+
+        .online {
+            color: #22c55e;
         }
 
         h2 {
-            margin-top: 30px;
             color: #22c55e;
+            margin-top: 30px;
         }
 
         .grid {
             display: grid;
             grid-template-columns:
-                repeat(auto-fit, minmax(220px, 1fr));
+                repeat(auto-fit, minmax(180px, 1fr));
             gap: 15px;
         }
 
         .card {
             background: #172033;
-            padding: 20px;
-            border-radius: 12px;
             border: 1px solid #263449;
+            border-radius: 12px;
+            padding: 20px;
         }
 
         .card h3 {
             margin-top: 0;
+            color: #cbd5e1;
+        }
+
+        .value {
+            font-size: 25px;
+            font-weight: bold;
+            color: #38bdf8;
         }
 
         .status {
@@ -68,84 +109,803 @@
             font-weight: bold;
         }
 
-        .value {
-            font-size: 22px;
-            color: #38bdf8;
-            font-weight: bold;
+        .small {
+            color: #94a3b8;
+            font-size: 13px;
         }
 
         footer {
-            margin-top: 35px;
-            color: #64748b;
+            margin-top: 40px;
             text-align: center;
+            color: #64748b;
         }
-    </style>
+
+        @media (max-width: 650px) {
+            .layout {
+                display: block;
+            }
+
+            aside {
+                width: 100%;
+                padding: 12px;
+            }
+
+            aside h2 {
+                margin: 5px;
+            }
+
+            aside p {
+                display: inline-block;
+                padding: 8px;
+                margin: 5px;
+            }
+
+            main {
+                padding: 16px;
+            }
+        }
+
+    /* THUGSEC PREMIUM DASHBOARD THEME */
+
+    body {
+        background:
+            radial-gradient(ellipse at top right, #102b3b 0%, transparent 45%),
+            #080e19;
+        color: #e2e8f0;
+    }
+
+    .layout {
+        min-height: 100vh;
+    }
+
+    aside {
+        width: 245px;
+        flex-shrink: 0;
+        background: rgba(15, 27, 46, 0.96);
+        border-right: 1px solid #203b50;
+        box-shadow: 8px 0 30px rgba(0, 0, 0, 0.2);
+    }
+
+    aside h2 {
+        letter-spacing: 3px;
+        font-size: 25px;
+        text-shadow: 0 0 18px rgba(34, 197, 94, 0.4);
+    }
+
+    aside p {
+        margin: 12px 0;
+        cursor: default;
+        transition: 0.2s ease;
+    }
+
+    aside p.active {
+        border: 1px solid #245d4a;
+        box-shadow: 0 0 15px rgba(34, 197, 94, 0.08);
+    }
+
+    main {
+        max-width: 1600px;
+        padding: 32px;
+    }
+
+    header {
+        padding-bottom: 24px;
+        border-bottom: 1px solid #203449;
+    }
+
+    header h1 {
+        font-size: clamp(24px, 4vw, 34px);
+        letter-spacing: 0.5px;
+    }
+
+    .online {
+        background: rgba(34, 197, 94, 0.10);
+        border: 1px solid #246b4a;
+        border-radius: 30px;
+        padding: 10px 16px;
+        font-size: 12px;
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+
+    h2 {
+        font-size: 20px;
+        letter-spacing: 0.5px;
+        border-left: 3px solid #22c55e;
+        padding-left: 12px;
+        margin-top: 38px;
+        margin-bottom: 20px;
+    }
+
+    .grid {
+        gap: 18px;
+    }
+
+    .card {
+        background: linear-gradient(145deg, #17263b, #101b2d);
+        border: 1px solid #263d55;
+        border-radius: 14px;
+        padding: 22px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-3px);
+        border-color: #287d68;
+    }
+
+    .card h3 {
+        font-size: 15px;
+        letter-spacing: 0.4px;
+    }
+
+    .value {
+        font-size: 29px;
+        color: #38bdf8;
+        text-shadow: 0 0 15px rgba(56, 189, 248, 0.15);
+        overflow-wrap: anywhere;
+    }
+
+    .status {
+        color: #4ade80;
+    }
+
+    .small {
+        line-height: 1.6;
+    }
+
+    #scan-history {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 14px;
+        margin-top: 18px;
+    }
+
+    #scan-history .card {
+        padding: 16px;
+        min-width: 0;
+    }
+
+    button {
+        background: linear-gradient(135deg, #22c55e, #16a34a);
+        color: #06130c;
+        border: 0;
+        border-radius: 8px;
+        padding: 12px 18px;
+        font-weight: bold;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    button:hover {
+        filter: brightness(1.12);
+        box-shadow: 0 0 18px rgba(34, 197, 94, 0.2);
+    }
+
+    input {
+        background: #0a1423;
+        color: #e2e8f0;
+        border: 1px solid #29445e;
+        border-radius: 8px;
+        padding: 13px;
+    }
+
+    input:focus {
+        outline: none;
+        border-color: #22c55e;
+        box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.12);
+    }
+
+    label {
+        display: inline-block;
+        margin-top: 10px;
+        color: #cbd5e1;
+        font-size: 14px;
+    }
+
+    pre {
+        background: #080f1b;
+        border: 1px solid #263d55;
+        border-radius: 10px;
+        color: #38bdf8;
+        line-height: 1.6;
+    }
+
+    footer {
+        padding: 20px;
+        border-top: 1px solid #203449;
+        font-size: 12px;
+    }
+
+    @media (max-width: 650px) {
+        aside {
+            width: 100%;
+            border-right: 0;
+            border-bottom: 1px solid #203b50;
+        }
+
+        aside p {
+            font-size: 12px;
+        }
+
+        main {
+            padding: 18px 14px;
+        }
+
+        header {
+            align-items: flex-start;
+        }
+
+        .card {
+            padding: 17px;
+        }
+
+        .value {
+            font-size: 25px;
+        }
+    }
+
+
+    /* SIDEBAR NAVIGATION */
+
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 20px;
+    }
+
+    .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .nav-link {
+        display: block;
+        padding: 13px 12px;
+        border-radius: 8px;
+        color: #94a3b8;
+        text-decoration: none;
+        font-size: 14px;
+        border: 1px solid transparent;
+        transition: 0.2s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+        color: #4ade80;
+        background: #1e293b;
+        border-color: #245d4a;
+    }
+
+    @media (max-width: 650px) {
+        .sidebar-nav {
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .nav-link {
+            padding: 9px;
+            font-size: 12px;
+        }
+    }
+.tool-output {
+    display: none;
+    margin-top: 16px;
+    padding: 16px;
+    background: #07111f;
+    border: 1px solid #245d4a;
+    border-radius: 10px;
+    color: #4ade80;
+    font-family: monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    max-height: 350px;
+    overflow-x: auto;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.tool-output:empty {
+    display: none;
+}
+</style>
 </head>
 
 <body>
 
-<header>
-    <h1>THUGSEC</h1>
-    <div class="subtitle">
-        PERSONAL CYBERSECURITY TOOLKIT
-    </div>
-    <p>Security Center | Dashboard v2.0</p>
-</header>
+<div class="layout">
 
-<h2>Security Tools</h2>
+    <aside>
+        <h2>THUGSEC</h2>
+        <nav class="sidebar-nav">
+            <a class="nav-link active" href="#security-center">◈ Security Center</a>
+            <a class="nav-link" href="#system-monitor">▣ System Monitor</a>
+            <a class="nav-link" href="#security-tools">⚙ Security Tools</a>
+            <a class="nav-link" href="#reports">▤ Reports</a>
+        </nav>
+    </aside>
 
-<div class="grid">
-    {% for tool in tools %}
-    <div class="card">
-        <h3>{{ tool.name }}</h3>
+    <main>
 
-        {% if tool.status == "READY" %}
-            <p class="status">● {{ tool.status }}</p>
-        {% else %}
-            <p class="missing">● {{ tool.status }}</p>
-        {% endif %}
-    </div>
-    {% endfor %}
+        <header id="security-center">
+            <div>
+                <h1>Security Control Panel</h1>
+                <p class="small">Personal Cybersecurity Toolkit</p>
+            </div>
+
+            <div class="online">● SYSTEM ONLINE</div>
+        </header>
+
+        <h2 id="system-monitor">Live System Monitoring</h2>
+
+        <div class="grid">
+
+            <div class="card">
+                <h3>CPU Usage</h3>
+                <div class="value" id="cpu">Loading...</div>
+                <p class="small">Processor usage</p>
+            </div>
+
+            <div class="card">
+                <h3>RAM Usage</h3>
+                <div class="value" id="ram">Loading...</div>
+                <p class="small">Memory usage</p>
+            </div>
+
+            <div class="card">
+                <h3>Disk Usage</h3>
+                <div class="value" id="disk">Loading...</div>
+                <p class="small">Storage usage</p>
+            </div>
+
+            <div class="card">
+                <h3>Network Sent</h3>
+                <div class="value" id="sent">Loading...</div>
+                <p class="small">Data transmitted</p>
+            </div>
+
+            <div class="card">
+                <h3>Network Received</h3>
+                <div class="value" id="received">Loading...</div>
+                <p class="small">Data received</p>
+            </div>
+
+        </div>
+
+        <h2 id="security-tools">Security Tools</h2>
+
+        <div class="grid">
+
+            {% for tool in tools %}
+<div class="card">
+    <h3>{{ tool.name }}</h3>
+
+    {% if tool.status == "READY" %}
+        <p class="status">● READY</p>
+    {% else %}
+        <p class="missing">● MISSING</p>
+    {% endif %}
+
+    <p class="small">ThugSec security component</p>
+
+    {% if tool.name == "Password Checker" %}
+
+    <input
+        type="password"
+        id="password-input-{{ loop.index }}"
+        placeholder="Enter password to test"
+        autocomplete="off"
+        style="width:100%; padding:12px; margin:10px 0;"
+    >
+
+    <button onclick="checkPassword({{ loop.index }})">
+        CHECK PASSWORD
+    </button>
+
+{% elif tool.name in [
+    "System Information",
+    "Network Diagnostics",
+    "Security Monitor",
+    "Security Dashboard"
+] %}
+
+    <button onclick="runTool('{{ tool.name }}')">
+        RUN TOOL
+    </button>
+
+{% endif %}
+
+    <pre class="tool-output" id="output-{{ loop.index }}" style="display:none; white-space:pre-wrap;"></pre>
+</div>
+{% endfor %}
+
 </div>
 
-<h2>System Information</h2>
+<h2 id="reports">Scan History</h2>
 
-<div class="grid">
+<div class="card">
+    <h3>Previous Security Scans</h3>
 
-    <div class="card">
-        <h3>Operating System</h3>
-        <p class="value">{{ system.operating_system }}</p>
-        <p>{{ system.os_version }}</p>
+    <button onclick="loadScanHistory()">
+        REFRESH HISTORY
+    </button>
+
+    <div id="scan-history">
+        Loading scan history...
     </div>
+</div>
 
-    <div class="card">
-        <h3>Python Version</h3>
-        <p class="value">{{ system.python_version }}</p>
-    </div>
+        <h2>Port Scanner Console</h2>
 
-    <div class="card">
-        <h3>Hostname</h3>
-        <p class="value">{{ system.hostname }}</p>
-    </div>
+<div class="card">
+    <h3>ThugScanner v3.0</h3>
 
-    <div class="card">
-        <h3>RAM Usage</h3>
-        <p class="value">{{ system.ram_usage }}%</p>
-    </div>
+    <form id="scan-form">
 
-    <div class="card">
-        <h3>Disk Usage</h3>
-        <p class="value">{{ system.disk_usage }}%</p>
-    </div>
+        <label>Target IPv4 Address</label>
+        <input
+            type="text"
+            id="target"
+            placeholder="127.0.0.1"
+            required
+        >
+
+        <br><br>
+
+        <label>Starting Port</label>
+        <input
+            type="number"
+            id="start-port"
+            value="1"
+            min="1"
+            max="65535"
+            required
+        >
+
+        <br><br>
+
+        <label>Ending Port</label>
+        <input
+            type="number"
+            id="end-port"
+            value="100"
+            min="1"
+            max="65535"
+            required
+        >
+
+        <br><br>
+
+        <button type="submit" id="scan-button">
+            START SCAN
+        </button>
+
+    </form>
+
+    <h3>Scan Results</h3>
+
+    <pre id="scan-results">Waiting for scan...</pre>
+</div>
+
+
+<h2>System Activity</h2>
+
+        <div class="card">
+            <h3>Monitoring Status</h3>
+            <p id="network-status">Checking system metrics...</p>
+            <p class="small">
+                Last update: <span id="updated">Waiting...</span>
+            </p>
+        </div>
+
+        <footer>
+            THUGSEC SECURITY CENTER<br>
+            Built with Python, Flask and JavaScript
+        </footer>
+
+    </main>
 
 </div>
 
-<footer>
-    THUGSEC SECURITY CENTER
-    <br>
-    Built with Python and Flask
-</footer>
+<script>
+    async function updateMetrics() {
+        try {
+            const response = await fetch("/api/metrics");
 
+            if (!response.ok) {
+                throw new Error("Metrics request failed");
+            }
+
+            const data = await response.json();
+
+            document.getElementById("cpu").textContent =
+                data.cpu_usage === null
+                ? "Unavailable"
+                : data.cpu_usage + "%";
+
+            document.getElementById("ram").textContent =
+                data.ram_usage + "%";
+
+            document.getElementById("disk").textContent =
+                data.disk_usage + "%";
+
+            document.getElementById("sent").textContent =
+                data.network_sent_mb === null
+                ? "Unavailable"
+                : data.network_sent_mb + " MB";
+
+            document.getElementById("received").textContent =
+                data.network_received_mb === null
+                ? "Unavailable"
+                : data.network_received_mb + " MB";
+
+            document.getElementById("network-status").textContent =
+                "Network: " + data.network_status;
+
+            document.getElementById("updated").textContent =
+                data.timestamp;
+
+        } catch (error) {
+            document.getElementById("network-status").textContent =
+                "Unable to retrieve system metrics.";
+        }
+    }
+
+    updateMetrics();
+    setInterval(updateMetrics, 3000);
+document.getElementById("scan-form").addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+        const button = document.getElementById("scan-button");
+        const output = document.getElementById("scan-results");
+
+        button.disabled = true;
+        button.textContent = "SCANNING...";
+        output.textContent = "Scan running...";
+
+        try {
+            const response = await fetch("/api/scan", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    target: document.getElementById("target").value,
+                    start: document.getElementById("start-port").value,
+                    end: document.getElementById("end-port").value
+                })
+            });
+
+            const data = await response.json();
+
+            output.textContent = data.error ||
+                data.output ||
+                "No scan results returned.";
+
+            if (data.report) {
+                output.textContent +=
+                    "\nCSV Report: " + data.report;
+            }
+
+        } catch (error) {
+            output.textContent = "Error: " + error.message;
+        }
+
+        button.disabled = false;
+        button.textContent = "START SCAN";
+    }
+);
+
+async function loadScanHistory() {
+
+    const container = document.getElementById("scan-history");
+
+    container.textContent = "Loading scan history...";
+
+    try {
+        const response = await fetch("/api/scan-history");
+
+        if (!response.ok) {
+            throw new Error("Unable to load history");
+        }
+
+        const history = await response.json();
+
+        if (history.length === 0) {
+            container.textContent = "No previous scans found.";
+            return;
+        }
+
+        container.innerHTML = "";
+
+        history.forEach(scan => {
+            const card = document.createElement("div");
+
+            card.className = "card";
+
+            const title = document.createElement("h4");
+            title.textContent = scan.filename;
+
+            const date = document.createElement("p");
+            date.textContent = "Date: " + scan.date;
+
+            const summary = document.createElement("p");
+            summary.textContent =
+                "Total: " + scan.total +
+                " | Open: " + scan.open +
+                " | Closed: " + scan.closed +
+                " | Unknown: " + scan.unknown;
+
+            card.append(title, date, summary);
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        container.textContent = error.message;
+    }
+}
+
+async function runTool(toolName) {
+
+    const cards = document.querySelectorAll(
+        "#security-tools + .grid .card"
+    );
+
+    let outputBox = null;
+
+    cards.forEach(card => {
+        const heading = card.querySelector("h3");
+
+        if (heading && heading.textContent.trim() === toolName) {
+            outputBox = card.querySelector(".tool-output");
+        }
+    });
+
+    if (!outputBox) {
+        alert("Tool output area not found.");
+        return;
+    }
+
+    const card = outputBox.closest(".card");
+
+    let statusBox = card.querySelector(".tool-status");
+
+    if (!statusBox) {
+        statusBox = document.createElement("p");
+        statusBox.className = "tool-status";
+        card.insertBefore(statusBox, outputBox);
+    }
+
+    outputBox.style.display = "block";
+    outputBox.textContent = "Running " + toolName + "...";
+
+    statusBox.textContent = "● RUNNING";
+    statusBox.style.color = "#38bdf8";
+
+    try {
+
+        const response = await fetch("/api/run-tool", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                tool: toolName
+            })
+        });
+
+        const data = await response.json();
+
+        outputBox.textContent = data.output ||
+            data.error ||
+            "No output returned.";
+
+        if (response.ok && data.success) {
+
+            statusBox.textContent = "● SUCCESS";
+            statusBox.style.color = "#4ade80";
+
+        } else {
+
+            statusBox.textContent = "● ERROR";
+            statusBox.style.color = "#f87171";
+
+            outputBox.textContent =
+                "ERROR: " + outputBox.textContent;
+        }
+
+    } catch (error) {
+
+        statusBox.textContent = "● ERROR";
+        statusBox.style.color = "#f87171";
+
+        outputBox.textContent =
+            "Connection error: " + error.message;
+    }
+}
+
+
+async function checkPassword(index) {
+
+    const input = document.getElementById(
+        "password-input-" + index
+    );
+
+    const output = document.getElementById(
+        "output-" + index
+    );
+
+    const password = input.value;
+
+    output.style.display = "block";
+    output.textContent = "Checking password...";
+
+    if (!password) {
+        output.textContent = "Please enter a password.";
+        return;
+    }
+
+    try {
+
+        const response = await fetch("/api/check-password", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                password: password
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            output.textContent = data.error || "Password check failed.";
+            return;
+        }
+
+        let result = "";
+
+        result += "THUGSEC PASSWORD CHECKER\n";
+        result += "========================\n\n";
+        result += "STRENGTH: " + data.strength + "\n";
+        result += "SCORE: " + data.score + "/" + data.maximum + "\n\n";
+
+        result += "CRITERIA:\n";
+
+        for (const [name, passed] of Object.entries(data.criteria)) {
+            result += (passed ? "PASS: " : "FAIL: ") + name + "\n";
+        }
+
+        if (data.suggestions.length > 0) {
+            result += "\nSUGGESTIONS:\n";
+
+            data.suggestions.forEach(item => {
+                result += "- Improve: " + item + "\n";
+            });
+        }
+
+        result += "\nPassword was not saved.";
+
+        output.textContent = result;
+        input.value = "";
+
+    } catch (error) {
+
+        output.textContent = "Connection error: " + error.message;
+
+    }
+}
+
+loadScanHistory();
+</script>
 </body>
 </html>
 

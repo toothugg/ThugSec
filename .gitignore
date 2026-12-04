@@ -8,3 +8,28 @@ __pycache__/
 
 # Generated reports
 reports/*.txt
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Generated scan reports
+reports/*.csv
+reports/*.txt
+reports/file_baseline.json
+scan_report_*.csv
+
+# Local backups
+*.backup
+*.bak
+*.nav-backup
+
+# Local development files
+.vscode/
