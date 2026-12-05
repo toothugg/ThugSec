@@ -31,6 +31,7 @@ ENCRYPTION_DIR = BASE_DIR.parent / "ThugSecEncryption"
 sys.path.insert(0, str(ENCRYPTION_DIR))
 
 from encryptor import encrypt_data, decrypt_data
+from hybrid_tools import hybrid_encrypt_data, hybrid_decrypt_data
 RSA_PUBLIC_KEY = ENCRYPTION_DIR / "keys" / "public.pem"
 RSA_PRIVATE_KEY = ENCRYPTION_DIR / "keys" / "private.pem"
 TOOLS = {
@@ -457,6 +458,68 @@ def rsa_decrypt_api():
 
     except Exception:
         return jsonify({"error": "RSA decryption failed. Check ciphertext or password."}), 400
+@app.route("/api/hybrid/encrypt", methods=["POST"])
+def hybrid_encrypt_api():
+    uploaded = request.files.get("file")
+
+    if not uploaded or not uploaded.filename:
+        return jsonify({"error": "Select a file."}), 400
+
+    try:
+        data = uploaded.read()
+
+        if not data:
+            return jsonify({"error": "Empty files cannot be encrypted."}), 400
+
+        encrypted = hybrid_encrypt_data(data)
+
+        filename = secure_filename(uploaded.filename)
+
+        return send_file(
+            io.BytesIO(encrypted),
+            as_attachment=True,
+            download_name=filename + ".thugsec",
+            mimetype="application/octet-stream"
+        )
+
+    except Exception:
+        return jsonify({"error": "Hybrid encryption failed."}), 400
+
+
+@app.route("/api/hybrid/decrypt", methods=["POST"])
+def hybrid_decrypt_api():
+    uploaded = request.files.get("file")
+    password = request.form.get("password", "")
+
+    if not uploaded or not uploaded.filename:
+        return jsonify({"error": "Select an encrypted file."}), 400
+
+    if not password or len(password) > 1024:
+        return jsonify({"error": "Enter a valid private key password."}), 400
+
+    try:
+        data = uploaded.read()
+
+        if not data:
+            return jsonify({"error": "Empty files cannot be decrypted."}), 400
+
+        decrypted = hybrid_decrypt_data(data, password)
+
+        filename = secure_filename(uploaded.filename)
+        if filename.endswith(".thugsec"):
+            filename = filename[:-8]
+        else:
+            filename = "decrypted_" + filename
+
+        return send_file(
+            io.BytesIO(decrypted),
+            as_attachment=True,
+            download_name=filename,
+            mimetype="application/octet-stream"
+        )
+
+    except Exception:
+        return jsonify({"error": "Hybrid decryption failed. Check your key, password or file."}), 400
 if __name__ == "__main__":
     app.run(
         host="127.0.0.1",

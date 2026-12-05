@@ -574,6 +574,29 @@
     <p id="rsa-status"></p>
     <textarea id="rsa-result" placeholder="Decrypted message" readonly></textarea>
 </div>
+<h2>Hybrid File Encryption</h2>
+
+<div class="card">
+    <h3>AES-256-GCM + RSA-OAEP</h3>
+
+    <input type="file" id="hybrid-file">
+
+    <input
+        type="password"
+        id="hybrid-password"
+        placeholder="Private key password"
+    >
+
+    <button onclick="processHybrid('encrypt')">
+        ENCRYPT FILE
+    </button>
+
+    <button onclick="processHybrid('decrypt')">
+        DECRYPT FILE
+    </button>
+
+    <p id="hybrid-status"></p>
+</div>
 <h2 id="reports">Scan History</h2>
 
 <div class="card">
@@ -1044,6 +1067,55 @@ async function processRSA(action) {
         }
 
         status.textContent = "Successful!";
+
+    } catch (error) {
+        status.textContent = error.message;
+    }
+}
+async function processHybrid(action) {
+    const file = document.getElementById("hybrid-file").files[0];
+    const password = document.getElementById("hybrid-password").value;
+    const status = document.getElementById("hybrid-status");
+
+    if (!file || (action === "decrypt" && !password)) {
+        status.textContent = "Select a file and enter your private key password if decrypting.";
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    if (action === "decrypt") {
+        formData.append("password", password);
+    }
+
+    status.textContent = "Processing...";
+
+    try {
+        const response = await fetch("/api/hybrid/" + action, {
+            method: "POST",
+            body: formData
+        });
+
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error || "Operation failed.");
+        }
+
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = action === "encrypt"
+            ? file.name + ".thugsec"
+            : file.name.replace(/\.thugsec$/, "");
+
+        link.click();
+        URL.revokeObjectURL(url);
+
+        status.textContent = "Successful! File downloaded.";
+        document.getElementById("hybrid-password").value = "";
 
     } catch (error) {
         status.textContent = error.message;
