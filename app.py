@@ -9,13 +9,25 @@ import sys
 import ipaddress
 import subprocess
 import csv
+import io
+from werkzeug.utils import secure_filename
+from flask import send_file
+
 from tools.password_checker import evaluate_password
 app = Flask(__name__)
-
+@app.errorhandler(413)
+def file_too_large(error):
+    return jsonify({
+        "error": "File exceeds the 10 MB upload limit."
+    }), 413
+app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 BASE_DIR = Path(__file__).resolve().parent
 TOOLS_DIR = BASE_DIR / "tools"
 REPORTS_DIR = BASE_DIR / "reports"
+ENCRYPTION_DIR = BASE_DIR.parent / "ThugSecEncryption"
+sys.path.insert(0, str(ENCRYPTION_DIR))
 
+from encryptor import encrypt_data, decrypt_data
 TOOLS = {
     "Port Scanner": "scanner.py",
     "Password Checker": "password_checker.py",
@@ -304,7 +316,74 @@ def check_password_api():
     result = evaluate_password(password)
 
     return jsonify(result)
+@app.route("/api/encrypt", methods=["POST"])
+def encrypt_api():
+    uploaded = request.files.get("file")
+    password = request.form.get("password", "")
 
+    if not uploaded or not uploaded.filename:
+        return jsonify({"error": "Select a file."}), 400
+
+    if not password or len(password) > 1024:
+        return jsonify({"error": "Enter a valid password."}), 400
+
+    filename = secure_filename(uploaded.filename)
+    if not filename:
+        return jsonify({"error": "Invalid filename."}), 400
+
+    try:
+        data = uploaded.read()
+
+        if not data:
+            return jsonify({"error": "Empty files cannot be encrypted."}), 400
+
+        encrypted = encrypt_data(data, password)
+
+        return send_file(
+            io.BytesIO(encrypted),
+            as_attachment=True,
+            download_name=filename + ".enc",
+            mimetype="application/octet-stream"
+        )
+
+    except Exception:
+        return jsonify({"error": "Encryption failed."}), 400
+
+
+@app.route("/api/decrypt", methods=["POST"])
+def decrypt_api():
+    uploaded = request.files.get("file")
+    password = request.form.get("password", "")
+
+    if not uploaded or not uploaded.filename:
+        return jsonify({"error": "Select an encrypted file."}), 400
+
+    if not password or len(password) > 1024:
+        return jsonify({"error": "Enter a valid password."}), 400
+
+    try:
+        data = uploaded.read()
+
+        if not data:
+            return jsonify({"error": "Empty files cannot be decrypted."}), 400
+
+        decrypted = decrypt_data(data, password)
+
+        filename = secure_filename(uploaded.filename)
+        if filename.endswith(".enc"):
+            filename = filename[:-4]
+        else:
+            filename = "decrypted_" + filename
+
+        return send_file(
+            io.BytesIO(decrypted),
+            as_attachment=True,
+            download_name=filename,
+            mimetype="application/octet-stream"
+        )
+
+    except Exception:
+        return jsonify({"error": "Decryption failed. Check password or file integrity."}), 400
 if __name__ == "__main__":
     app.run(
         host="127.0.0.1",

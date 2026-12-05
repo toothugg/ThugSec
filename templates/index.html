@@ -524,7 +524,30 @@
 {% endfor %}
 
 </div>
+<h2>Encryption & Decryption</h2>
 
+<div class="card">
+    <h3>AES-256-GCM File Security</h3>
+
+    <input type="file" id="crypto-file">
+
+    <input
+        type="password"
+        id="crypto-password"
+        placeholder="Encryption password"
+        autocomplete="new-password"
+    >
+
+    <button onclick="processCrypto('encrypt')">
+        ENCRYPT FILE
+    </button>
+
+    <button onclick="processCrypto('decrypt')">
+        DECRYPT FILE
+    </button>
+
+    <p id="crypto-status"></p>
+</div>
 <h2 id="reports">Scan History</h2>
 
 <div class="card">
@@ -905,6 +928,52 @@ async function checkPassword(index) {
 }
 
 loadScanHistory();
+async function processCrypto(action) {
+    const file = document.getElementById("crypto-file").files[0];
+    const password = document.getElementById("crypto-password").value;
+    const status = document.getElementById("crypto-status");
+
+    if (!file || !password) {
+        status.textContent = "Select a file and enter a password.";
+        return;
+    }
+
+    status.textContent = "Processing...";
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("password", password);
+
+    try {
+        const response = await fetch("/api/" + action, {
+            method: "POST",
+            body: formData
+        });
+
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error || "Operation failed.");
+        }
+
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = action === "encrypt"
+            ? file.name + ".enc"
+            : file.name.replace(/\.enc$/, "");
+
+        link.click();
+        URL.revokeObjectURL(url);
+
+        status.textContent = "Successful! File downloaded.";
+        document.getElementById("crypto-password").value = "";
+
+    } catch (error) {
+        status.textContent = error.message;
+    }
+}
 </script>
 </body>
 </html>
