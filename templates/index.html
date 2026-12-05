@@ -597,6 +597,46 @@
 
     <p id="hybrid-status"></p>
 </div>
+<h2>Password Hashing & Verification</h2>
+
+<div class="card">
+    <h3>Scrypt Password Security</h3>
+
+    <input
+        type="password"
+        id="hash-password"
+        placeholder="Enter password"
+    >
+
+    <button onclick="processPasswordHash('hash')">
+        GENERATE HASH
+    </button>
+
+    <textarea
+        id="hash-result"
+        placeholder="Generated Scrypt hash"
+        readonly
+    ></textarea>
+<button onclick="copyPasswordHash()">
+    COPY HASH
+</button>
+    <input
+        type="password"
+        id="verify-password"
+        placeholder="Password to verify"
+    >
+
+    <textarea
+        id="verify-hash"
+        placeholder="Paste stored Scrypt hash"
+    ></textarea>
+
+    <button onclick="processPasswordHash('verify')">
+        VERIFY PASSWORD
+    </button>
+
+    <p id="hash-status"></p>
+</div>
 <h2 id="reports">Scan History</h2>
 
 <div class="card">
@@ -1119,6 +1159,74 @@ async function processHybrid(action) {
 
     } catch (error) {
         status.textContent = error.message;
+    }
+}
+async function processPasswordHash(action) {
+    const status = document.getElementById("hash-status");
+    const password = action === "hash"
+        ? document.getElementById("hash-password").value
+        : document.getElementById("verify-password").value;
+
+    const storedHash = document.getElementById("verify-hash").value;
+
+    if (!password) {
+        status.textContent = "Enter a password.";
+        return;
+    }
+
+    const endpoint = action === "hash"
+        ? "/api/hash-password"
+        : "/api/verify-hash";
+
+    const payload = action === "hash"
+        ? { password: password }
+        : { password: password, hash: storedHash };
+
+    try {
+        const response = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Operation failed.");
+        }
+
+        if (action === "hash") {
+            document.getElementById("hash-result").value = result.hash;
+            status.textContent = "Scrypt hash generated successfully!";
+            document.getElementById("hash-password").value = "";
+        } else {
+            status.textContent = result.verified
+                ? "Password verified successfully!"
+                : "Incorrect password!";
+            document.getElementById("verify-password").value = "";
+        }
+
+    } catch (error) {
+        status.textContent = error.message;
+    }
+}async function copyPasswordHash() {
+    const field = document.getElementById("hash-result");
+    const status = document.getElementById("hash-status");
+
+    if (!field.value) {
+        status.textContent = "Generate a hash first.";
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(field.value);
+        status.textContent = "Hash copied successfully!";
+    } catch (error) {
+        field.select();
+        document.execCommand("copy");
+        status.textContent = "Hash copied!";
     }
 }
 </script>

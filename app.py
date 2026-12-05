@@ -32,6 +32,7 @@ sys.path.insert(0, str(ENCRYPTION_DIR))
 
 from encryptor import encrypt_data, decrypt_data
 from hybrid_tools import hybrid_encrypt_data, hybrid_decrypt_data
+from password_tools import hash_password, verify_password
 RSA_PUBLIC_KEY = ENCRYPTION_DIR / "keys" / "public.pem"
 RSA_PRIVATE_KEY = ENCRYPTION_DIR / "keys" / "private.pem"
 TOOLS = {
@@ -322,6 +323,36 @@ def check_password_api():
     result = evaluate_password(password)
 
     return jsonify(result)
+@app.route("/api/hash-password", methods=["POST"])
+def hash_password_api():
+    data = request.get_json(silent=True) or {}
+    password = data.get("password")
+
+    if not isinstance(password, str) or not password or len(password) > 1024:
+        return jsonify({"error": "Enter a valid password."}), 400
+
+    try:
+        hashed = hash_password(password)
+        return jsonify({"success": True, "hash": hashed})
+    except Exception:
+        return jsonify({"error": "Password hashing failed."}), 500
+
+
+@app.route("/api/verify-hash", methods=["POST"])
+def verify_hash_api():
+    data = request.get_json(silent=True) or {}
+    password = data.get("password")
+    stored_hash = data.get("hash")
+
+    if not isinstance(password, str) or not password or len(password) > 1024:
+        return jsonify({"error": "Enter a valid password."}), 400
+
+    if not isinstance(stored_hash, str) or len(stored_hash) > 256:
+        return jsonify({"error": "Enter a valid password hash."}), 400
+
+    verified = verify_password(password, stored_hash)
+
+    return jsonify({"success": True, "verified": verified})
 @app.route("/api/encrypt", methods=["POST"])
 def encrypt_api():
     uploaded = request.files.get("file")
