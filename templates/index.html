@@ -548,6 +548,32 @@
 
     <p id="crypto-status"></p>
 </div>
+<h2>RSA Message Security</h2>
+
+<div class="card">
+    <h3>RSA-3072 with OAEP-SHA256</h3>
+
+    <textarea id="rsa-message" placeholder="Enter message"></textarea>
+
+    <button onclick="processRSA('encrypt')">
+        ENCRYPT MESSAGE
+    </button>
+
+    <textarea id="rsa-ciphertext" placeholder="Encrypted message"></textarea>
+
+    <input
+        type="password"
+        id="rsa-password"
+        placeholder="Private key password"
+    >
+
+    <button onclick="processRSA('decrypt')">
+        DECRYPT MESSAGE
+    </button>
+
+    <p id="rsa-status"></p>
+    <textarea id="rsa-result" placeholder="Decrypted message" readonly></textarea>
+</div>
 <h2 id="reports">Scan History</h2>
 
 <div class="card">
@@ -969,6 +995,55 @@ async function processCrypto(action) {
 
         status.textContent = "Successful! File downloaded.";
         document.getElementById("crypto-password").value = "";
+
+    } catch (error) {
+        status.textContent = error.message;
+    }
+}
+async function processRSA(action) {
+    const status = document.getElementById("rsa-status");
+    const formData = new FormData();
+
+    if (action === "encrypt") {
+        formData.append(
+            "message",
+            document.getElementById("rsa-message").value
+        );
+    } else {
+        formData.append(
+            "ciphertext",
+            document.getElementById("rsa-ciphertext").value
+        );
+        formData.append(
+            "password",
+            document.getElementById("rsa-password").value
+        );
+    }
+
+    status.textContent = "Processing...";
+
+    try {
+        const response = await fetch("/api/rsa/" + action, {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Operation failed.");
+        }
+
+        if (action === "encrypt") {
+            document.getElementById("rsa-ciphertext").value =
+                result.ciphertext;
+        } else {
+            document.getElementById("rsa-result").value =
+                result.message;
+            document.getElementById("rsa-password").value = "";
+        }
+
+        status.textContent = "Successful!";
 
     } catch (error) {
         status.textContent = error.message;

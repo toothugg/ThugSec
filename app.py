@@ -10,6 +10,9 @@ import ipaddress
 import subprocess
 import csv
 import io
+import base64
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
 from werkzeug.utils import secure_filename
 from flask import send_file
 
@@ -28,6 +31,8 @@ ENCRYPTION_DIR = BASE_DIR.parent / "ThugSecEncryption"
 sys.path.insert(0, str(ENCRYPTION_DIR))
 
 from encryptor import encrypt_data, decrypt_data
+RSA_PUBLIC_KEY = ENCRYPTION_DIR / "keys" / "public.pem"
+RSA_PRIVATE_KEY = ENCRYPTION_DIR / "keys" / "private.pem"
 TOOLS = {
     "Port Scanner": "scanner.py",
     "Password Checker": "password_checker.py",
@@ -384,6 +389,74 @@ def decrypt_api():
 
     except Exception:
         return jsonify({"error": "Decryption failed. Check password or file integrity."}), 400
+@app.route("/api/rsa/encrypt", methods=["POST"])
+def rsa_encrypt_api():
+    message = request.form.get("message", "")
+
+    if not message.strip():
+        return jsonify({"error": "Enter a message."}), 400
+
+    try:
+        public_key = serialization.load_pem_public_key(
+            RSA_PUBLIC_KEY.read_bytes()
+        )
+
+        if not isinstance(public_key, rsa.RSAPublicKey):
+            return jsonify({"error": "Invalid RSA public key."}), 400
+
+        data = message.encode("utf-8")
+        max_length = public_key.key_size // 8 - 2 * 32 - 2
+
+        if len(data) > max_length:
+            return jsonify({"error": f"Message exceeds {max_length} bytes."}), 400
+
+        ciphertext = public_key.encrypt(
+            data,
+            padding.OAEP(
+                mgf=padding.MGF1(algorithm=hashes.SHA256()),
+                algorithm=hashes.SHA256(),
+                label=None
+            )
+        )
+
+        return jsonify({"ciphertext": base64.b64encode(ciphertext).decode()})
+
+    except Exception:
+        return jsonify({"error": "RSA encryption failed."}), 400
+
+
+@app.route("/api/rsa/decrypt", methods=["POST"])
+def rsa_decrypt_api():
+    ciphertext = request.form.get("ciphertext", "")
+    password = request.form.get("password", "")
+
+    if not ciphertext or not password:
+        return jsonify({"error": "Ciphertext and private key password are required."}), 400
+
+    try:
+        encrypted = base64.b64decode(ciphertext, validate=True)
+
+        private_key = serialization.load_pem_private_key(
+            RSA_PRIVATE_KEY.read_bytes(),
+            password=password.encode()
+        )
+
+        if not isinstance(private_key, rsa.RSAPrivateKey):
+            return jsonify({"error": "Invalid RSA private key."}), 400
+
+        plaintext = private_key.decrypt(
+            encrypted,
+            padding.OAEP(
+                mgf=padding.MGF1(algorithm=hashes.SHA256()),
+                algorithm=hashes.SHA256(),
+                label=None
+            )
+        )
+
+        return jsonify({"message": plaintext.decode("utf-8")})
+
+    except Exception:
+        return jsonify({"error": "RSA decryption failed. Check ciphertext or password."}), 400
 if __name__ == "__main__":
     app.run(
         host="127.0.0.1",
