@@ -18,6 +18,18 @@ from flask import send_file
 
 from tools.password_checker import evaluate_password
 app = Flask(__name__)
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "object-src 'none'; "
+        "base-uri 'self'; "
+        "frame-ancestors 'self'"
+    )
+    return response
 @app.errorhandler(413)
 def file_too_large(error):
     return jsonify({
